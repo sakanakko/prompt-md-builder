@@ -1,4 +1,4 @@
-# Prompt MD Builder v1.1
+# Prompt MD Builder v1.2
 
 Prompt MD Builder は、目的に合わせて入力フォームと Markdown 構成が変わる、プロンプト制作支援ツールです。
 
