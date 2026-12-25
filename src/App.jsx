@@ -39,7 +39,7 @@ const TONE_OPTIONS = [
   "実務向け",
   "note記事向け",
   "研究者モード",
-  "カミヤサラ風"
+  "生活観察エッセイ風"
 ];
 
 const SAMPLE_FORMS = {
@@ -97,17 +97,17 @@ const SAMPLE_FORMS = {
   },
 
   アパレル企画書用: {
-    appName: "岡山デニム親子リンク企画書",
-    purpose: "岡山デニムを使った親子向け本格デニム企画を、量販店向けに提案する",
-    targetUser: "量販店バイヤー、EC担当者、社内営業チーム",
+    appName: "春のカジュアルウェア企画書（架空）",
+    purpose: "軽やかな春のカジュアルウェアを小売店向けに提案する",
+    targetUser: "小売店バイヤー、EC担当者、企画担当者",
     finalOutput: "企画コンセプト、ターゲット、商品仕様、売場提案、営業トーク、リスク",
     tone: "実務向け",
     details: {
-      brand: "RUGGEDWORKS / 岡山デニム / 自社デニム工場",
-      product: "親子リンクデニム、ワークジャケット、デニムパンツ、Tシャツ連動企画",
-      salesFloor: "量販店、EC、親子向け売場、メンズ・キッズ連動売場",
-      materialSpec: "岡山デニム、自社工場背景、ヴィンテージ感、大人用は本格仕様、子供用は着やすさ重視",
-      sellingPoint: "父子リンク、本格感、産地背景、売場で説明しやすい物語"
+      brand: "サンプルブランドA（架空）",
+      product: "軽量ジャケット、イージーパンツ、無地Tシャツ",
+      salesFloor: "小売店、EC、春物カジュアル売場",
+      materialSpec: "綿混素材、軽量、動きやすさ、洗濯しやすさ",
+      sellingPoint: "着回しやすさ、軽い着心地、統一感のある売場づくり"
     }
   }
 };
@@ -231,7 +231,7 @@ const TEMPLATE_FIELD_GUIDES = {
         key: "subject",
         label: "被写体",
         help: "画像の中心に置くものを書きます。",
-        placeholder: "例：白Tシャツを着たモデル、岡山デニムのパンツ、犬と女性",
+        placeholder: "例：白Tシャツを着たモデル、無地のパンツ、犬と女性",
         textarea: true
       },
       {
@@ -308,17 +308,17 @@ const TEMPLATE_FIELD_GUIDES = {
     appName: {
       label: "作りたい企画書の名前",
       help: "ブランド名・商品名・企画名を入れます。仮名でOKです。",
-      placeholder: "例：岡山デニム親子リンク企画書"
+      placeholder: "例：春のカジュアルウェア企画書（架空）"
     },
     purpose: {
       label: "この企画書で何を提案したい？",
       help: "商品・売り場・訴求軸を書くと、企画書らしくなります。",
-      placeholder: "例：岡山デニムを使った親子向け本格デニム企画を、量販店向けに提案する"
+      placeholder: "例：軽やかな春のカジュアルウェアを小売店向けに提案する"
     },
     targetUser: {
       label: "誰に見せる企画書？",
       help: "バイヤー・社内・取引先など、読む人を決めます。",
-      placeholder: "例：量販店バイヤー、EC担当者、社内営業チーム"
+      placeholder: "例：小売店バイヤー、EC担当者、企画担当者"
     },
     finalOutput: {
       label: "最後に何を出したい？",
@@ -330,35 +330,35 @@ const TEMPLATE_FIELD_GUIDES = {
         key: "brand",
         label: "ブランド",
         help: "ブランド名や企画元を書きます。",
-        placeholder: "例：RUGGEDWORKS、岡山デニム、自社ブランド",
+        placeholder: "例：サンプルブランドA（架空）、カジュアルウェア企画",
         textarea: false
       },
       {
         key: "product",
         label: "商品",
         help: "提案する商品やアイテムを書きます。",
-        placeholder: "例：親子リンクデニム、ワークジャケット、Tシャツ、下札",
+        placeholder: "例：軽量ジャケット、イージーパンツ、Tシャツ、下札",
         textarea: true
       },
       {
         key: "salesFloor",
         label: "売り場",
         help: "どこで売る想定かを書きます。",
-        placeholder: "例：量販店、EC、専門店、セレクトショップ、親子向け売場",
+        placeholder: "例：小売店、EC、専門店、カジュアル売場",
         textarea: true
       },
       {
         key: "materialSpec",
         label: "素材・仕様",
         help: "素材や仕様の強みを書きます。",
-        placeholder: "例：岡山デニム、自社工場、ヴィンテージ再現、子供向けに軽量化",
+        placeholder: "例：綿混素材、軽量、動きやすさ、洗濯しやすさ",
         textarea: true
       },
       {
         key: "sellingPoint",
         label: "訴求軸",
         help: "買う理由やバイヤーに刺すポイントを書きます。",
-        placeholder: "例：父子リンク、本格感、産地背景、売場で説明しやすい物語",
+        placeholder: "例：着回しやすさ、軽い着心地、統一感のある売場づくり",
         textarea: true
       }
     ]
@@ -369,10 +369,19 @@ function getFieldGuide(templateType) {
   return TEMPLATE_FIELD_GUIDES[templateType] || TEMPLATE_FIELD_GUIDES["OS設計用"];
 }
 
+function normalizeSavedTone(tone) {
+  if (TONE_OPTIONS.includes(tone)) return tone;
+  // Older versions had one named writing-style option ending in 風.
+  // Preserve that selection without keeping the former identifying label.
+  if (typeof tone === "string" && tone.endsWith("風")) return "生活観察エッセイ風";
+  return INITIAL_FORM.tone;
+}
+
 function normalizeForm(form) {
   return {
     ...INITIAL_FORM,
     ...(form || {}),
+    tone: normalizeSavedTone(form?.tone),
     details: {
       ...(form?.details || {})
     }
@@ -602,44 +611,43 @@ export default function App() {
     }));
   }
 
+  function hasDetailDraft() {
+    return Object.values(form.details || {}).some((value) => value !== "" && value != null);
+  }
+
   function applySampleInput() {
-  const sample = SAMPLE_FORMS[form.templateType];
+    const sample = SAMPLE_FORMS[form.templateType];
+    if (!sample) return;
 
-  if (!sample) {
-    return;
-  }
+    const hasBasicDraft = ["appName", "purpose", "targetUser", "finalOutput"]
+      .some((key) => form[key] !== INITIAL_FORM[key]);
+    const needsConfirmation = files.length > 0 || hasBasicDraft ||
+      hasDetailDraft() || form.tone !== INITIAL_FORM.tone;
 
-  const ok =
-    files.length === 0 ||
-    window.confirm(
+    if (needsConfirmation && !window.confirm(
       "現在の入力内容を、選択中テンプレのサンプル入力で上書きします。生成済みのmd群は一度消えます。よろしいですか？"
-    );
+    )) return;
 
-  if (!ok) {
-    return;
+    setForm({
+      ...INITIAL_FORM,
+      templateType: form.templateType,
+      ...sample
+    });
+    setFiles([]);
+    setCopiedKey("");
+    setDownloadedKey("");
   }
-
-  setForm({
-    ...INITIAL_FORM,
-    templateType: form.templateType,
-    ...sample
-  });
-
-  setFiles([]);
-  setCopiedKey("");
-  setDownloadedKey("");
-}
 
   function changeTemplateType(value) {
-    const ok =
-      files.length === 0 ||
-      window.confirm(
-        "テンプレ種類を変更します。すでに生成済みのmd群はそのまま残ります。新しいテンプレで作り直す場合は、もう一度「md群を作る」を押してください。"
-      );
-
-    if (!ok) {
-      return;
+    if (value === form.templateType) return;
+    const warnings = [];
+    if (hasDetailDraft()) {
+      warnings.push("テンプレ種類を変更すると、現在の専用入力欄の内容が消えます。");
     }
+    if (files.length > 0) {
+      warnings.push("テンプレ種類を変更します。すでに生成済みのmd群はそのまま残ります。新しいテンプレで作り直す場合は、もう一度「md群を作る」を押してください。");
+    }
+    if (warnings.length && !window.confirm(warnings.join("\n\n"))) return;
 
     setForm((current) => ({
       ...current,
